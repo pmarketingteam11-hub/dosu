@@ -52,7 +52,14 @@ export function asBytes(value: unknown): Uint8Array | null {
   return null;
 }
 
-export type ItemRef = { id?: string; label: string; category?: string; era?: string };
+export type ItemRef = {
+  id?: string;
+  label: string;
+  category?: string;
+  era?: string;
+  reference?: string;
+  color?: string;
+};
 
 export function itemList(value: unknown): ItemRef[] {
   let parsed = value;
@@ -74,6 +81,8 @@ export function itemList(value: unknown): ItemRef[] {
     if (typeof row.id === "string") item.id = row.id.slice(0, 80);
     if (typeof row.category === "string") item.category = row.category.slice(0, 40);
     if (typeof row.era === "string") item.era = row.era.slice(0, 20);
+    if (typeof row.reference === "string") item.reference = row.reference.slice(0, 200);
+    if (typeof row.color === "string") item.color = row.color.slice(0, 20);
     items.push(item);
   }
   return items;
