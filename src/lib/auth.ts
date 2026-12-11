@@ -1,7 +1,11 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
+import { getIdentity } from "../../cursor/identity";
 import { sql } from "./db";
 import { cleanEmail, cleanPassword, cleanText, isUuid } from "./http";
+
+/** Cursor user id of the person who owns this app. Signup never grants admin. */
+const APP_OWNER_USER_ID = 565498287;
 
 const scryptAsync = promisify(scrypt);
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
@@ -18,7 +22,6 @@ type UserRow = {
   email: string;
   name: string;
   password_hash: string;
-  is_admin: boolean;
 };
 
 let dummyHash: Promise<string> | null = null;
@@ -93,7 +96,7 @@ export async function viewerFromRequest(request: Request): Promise<Viewer | null
   const token = readCookie(request, "dosu_session");
   if (!token || token.length < 20 || token.length > 200) return null;
   const rows = await sql<UserRow>(
-    `select u.id, u.email, u.name, u.password_hash, u.is_admin
+    `select u.id, u.email, u.name, u.password_hash
      from sessions s
      join users u on u.id = s.user_id
      where s.token_hash = $1 and s.expires_at > now()`,
@@ -101,7 +104,13 @@ export async function viewerFromRequest(request: Request): Promise<Viewer | null
   );
   const row = rows[0];
   if (!row || !isUuid(row.id)) return null;
-  return { id: row.id, email: row.email, name: row.name, isAdmin: row.is_admin === true };
+  return { id: row.id, email: row.email, name: row.name, isAdmin: await appOwnerIsViewing(request) };
+}
+
+async function appOwnerIsViewing(request: Request): Promise<boolean> {
+  const identity = await getIdentity(request);
+  if (!identity.verified || identity.kind !== "person") return false;
+  return identity.userId === APP_OWNER_USER_ID;
 }
 
 async function openSession(userId: string, request: Request): Promise<string[]> {
@@ -131,7 +140,7 @@ export async function registerAccount(
   try {
     const rows = await sql<{ id: string }>(
       `insert into users (id, email, name, password_hash, is_admin)
-       values ($1, $2, $3, $4, not exists (select 1 from users))
+       values ($1, $2, $3, $4, false)
        returning id`,
       [id, email, name, passwordHash],
     );
@@ -162,9 +171,7 @@ export async function loginAccount(
   if (!email || password.length < 8 || password.length > 72) {
     return { status: 401, body: { ok: false, error: "이메일 또는 비밀번호가 올바르지 않습니다." } };
   }
-  const rows = await sql<UserRow>("select id, email, name, password_hash, is_admin from users where email = $1", [
-    email,
-  ]);
+  const rows = await sql<UserRow>("select id, email, name, password_hash from users where email = $1", [email]);
   const row = rows[0];
   const match = await verifyPassword(password, row?.password_hash ?? (await dummy()));
   if (!row || !match) {
