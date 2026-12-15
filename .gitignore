@@ -4,3 +4,6 @@ node_modules/
 *.log
 *.webarchive
 *.tsbuildinfo
+public/dressing/sources/
+public/dressing/woman/dosu-collection-05-source.jpg
+public/dressing/woman/dosu-flat-06-source.jpg
