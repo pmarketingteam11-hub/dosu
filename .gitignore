@@ -12,3 +12,4 @@ public/assets/*.woff
 # Original studio PNGs and the full track are larger than the host pack limit.
 public/style-archive/*.png
 public/assets/audio/*.mp3
+public/fonts/Pretendard-Medium.woff2
