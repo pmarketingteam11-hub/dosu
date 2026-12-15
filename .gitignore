@@ -7,3 +7,4 @@ node_modules/
 public/dressing/sources/
 public/dressing/woman/dosu-collection-05-source.jpg
 public/dressing/woman/dosu-flat-06-source.jpg
+public/assets/*.woff
