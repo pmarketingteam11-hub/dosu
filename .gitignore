@@ -4,3 +4,12 @@ node_modules/
 *.log
 *.webarchive
 *.tsbuildinfo
+public/dressing/sources/
+public/dressing/woman/dosu-collection-05-source.jpg
+public/dressing/woman/dosu-flat-06-source.jpg
+public/assets/*.woff
+
+# Original studio PNGs and the full track are larger than the host pack limit.
+public/style-archive/*.png
+public/assets/audio/*.mp3
+public/fonts/Pretendard-Medium.woff2

@@ -139,7 +139,7 @@ export async function saveLook(input: {
 export async function readLook(userId: string, id: string): Promise<Record<string, unknown> | null> {
   if (!isUuid(id)) return null;
   const rows = await sql<LookRow>(
-    `select id, title, description, base_id, layers, created_at
+    `select id, title, description, base_id, layers, item_list, created_at
      from looks where id = $1 and user_id = $2`,
     [id, userId],
   );
@@ -151,6 +151,7 @@ export async function readLook(userId: string, id: string): Promise<Record<strin
     description: row.description,
     baseId: row.base_id,
     layers: layersOf(row.layers) ?? [],
+    itemList: itemList(row.item_list),
     createdAt: stamp(row.created_at),
   };
 }
